@@ -1,0 +1,6 @@
+﻿# Dev example values
+project = "linkkavach"
+env     = "dev"
+aws_region = "us-east-1"
+single_nat_gateway = true
+scanner_use_spot = true

@@ -1,0 +1,19 @@
+﻿{{- if .Values.keda.enabled }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: linkkavach-worker-sqs
+spec:
+  scaleTargetRef:
+    name: linkkavach-worker
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  pollingInterval: 15
+  cooldownPeriod: 60
+  triggers:
+    - type: aws-sqs-queue
+      metadata:
+        queueURL: {{ .Values.worker.env.SQS_QUEUE_URL | quote }}
+        queueLength: {{ .Values.keda.queueLength | quote }}
+        awsRegion: {{ .Values.worker.env.AWS_REGION | quote }}
+{{- end }}

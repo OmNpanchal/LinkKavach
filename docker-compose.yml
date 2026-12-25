@@ -1,0 +1,122 @@
+﻿services:
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: linkkavach-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=sqs,s3,dynamodb
+      - DEBUG=0
+      - AWS_DEFAULT_REGION=us-east-1
+    volumes:
+      - "localstack-data:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "awslocal sqs list-queues && awslocal dynamodb list-tables && awslocal s3 ls"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot init: works on Windows (no chmod +x needed on bind-mounted script).
+  # Creates SQS queue, DynamoDB table, private S3 bucket + 7-day lifecycle.
+  localstack-init:
+    image: localstack/localstack:3.8
+    container_name: linkkavach-localstack-init
+    depends_on:
+      localstack:
+        condition: service_healthy
+    environment:
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_ENDPOINT_URL_S3: http://localstack:4566
+      DISABLE_DEPRECATION_NOTICE: "1"
+    volumes:
+      - "./scripts/localstack-init.sh:/init.sh:ro"
+    entrypoint: ["bash", "/init.sh"]
+    restart: "no"
+
+  api:
+    build:
+      context: ./apps/api
+    container_name: linkkavach-api
+    environment:
+      APP_ENV: local
+      PORT: 3001
+      LOG_LEVEL: info
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://localstack:4566
+      SQS_QUEUE_URL: http://localstack:4566/000000000000/linkkavach-scan-queue
+      SQS_QUEUE_NAME: linkkavach-scan-queue
+      DDB_TABLE_SCANS: linkkavach-scans-local
+      S3_SCREENSHOT_BUCKET: linkkavach-screenshots-local
+      S3_PUBLIC_ENDPOINT_URL: http://localhost:4566
+      ALLOWED_ORIGINS: http://localhost:3000
+      RATE_LIMIT_MAX_REQUESTS: 100
+    ports:
+      - "3001:3001"
+    depends_on:
+      localstack-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: ./apps/worker
+    container_name: linkkavach-worker
+    environment:
+      APP_ENV: local
+      LOG_LEVEL: INFO
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://localstack:4566
+      SQS_QUEUE_URL: http://localstack:4566/000000000000/linkkavach-scan-queue
+      SQS_QUEUE_NAME: linkkavach-scan-queue
+      DDB_TABLE_SCANS: linkkavach-scans-local
+      S3_SCREENSHOT_BUCKET: linkkavach-screenshots-local
+      SCAN_TIMEOUT_SECONDS: 15
+      NAVIGATION_TIMEOUT_MS: 12000
+      MAX_REDIRECTS: 5
+      MAX_CONCURRENT_SCANS: 1
+      PLAYWRIGHT_HEADLESS: "true"
+      BLOCK_PRIVATE_NETWORKS: "true"
+      BLOCK_METADATA_ENDPOINT: "true"
+      ALLOW_DOWNLOADS: "false"
+    depends_on:
+      localstack-init:
+        condition: service_completed_successfully
+    # Chromium headless needs enough shared memory; keeps screenshots stable.
+    shm_size: "512m"
+    # Security hardening (works in Docker; some options may need adjustment per host)
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: false
+    tmpfs:
+      - /tmp:size=256m
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:3001
+    container_name: linkkavach-web
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  localstack-data:

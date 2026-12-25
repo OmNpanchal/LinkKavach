@@ -1,0 +1,53 @@
+﻿name: Release Images (OIDC - template)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment (requires AWS OIDC role configured)"
+        required: true
+        default: "dev"
+
+permissions:
+  id-token: write   # required for OIDC
+  contents: read
+
+jobs:
+  build-push-sign:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Configure AWS via OIDC (NO long-lived keys)
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build images
+        run: |
+          docker build -t ${{ vars.ECR_REGISTRY }}/linkkavach-api:${{ github.sha }} ./apps/api
+          docker build -t ${{ vars.ECR_REGISTRY }}/linkkavach-web:${{ github.sha }} ./apps/web
+          docker build -t ${{ vars.ECR_REGISTRY }}/linkkavach-worker:${{ github.sha }} ./apps/worker
+
+      - name: Push images
+        run: |
+          docker push ${{ vars.ECR_REGISTRY }}/linkkavach-api:${{ github.sha }}
+          docker push ${{ vars.ECR_REGISTRY }}/linkkavach-web:${{ github.sha }}
+          docker push ${{ vars.ECR_REGISTRY }}/linkkavach-worker:${{ github.sha }}
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3.7.0
+
+      - name: Sign images (keyless)
+        env:
+          COSIGN_EXPERIMENTAL: "1"
+        run: |
+          cosign sign --yes ${{ vars.ECR_REGISTRY }}/linkkavach-api:${{ github.sha }}
+          cosign sign --yes ${{ vars.ECR_REGISTRY }}/linkkavach-web:${{ github.sha }}
+          cosign sign --yes ${{ vars.ECR_REGISTRY }}/linkkavach-worker:${{ github.sha }}

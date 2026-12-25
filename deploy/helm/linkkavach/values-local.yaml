@@ -1,0 +1,35 @@
+﻿# Local values for kind
+web:
+  image: linkkavach-web:local
+  env:
+    NEXT_PUBLIC_API_BASE_URL: "http://localhost:3001"
+
+api:
+  image: linkkavach-api:local
+  env:
+    APP_ENV: local
+    PORT: "3001"
+    AWS_REGION: us-east-1
+    AWS_ACCESS_KEY_ID: test
+    AWS_SECRET_ACCESS_KEY: test
+    AWS_ENDPOINT_URL: http://localstack:4566
+    SQS_QUEUE_URL: http://localstack:4566/000000000000/linkkavach-scan-queue
+    DDB_TABLE_SCANS: linkkavach-scans-local
+    S3_SCREENSHOT_BUCKET: linkkavach-screenshots-local
+    S3_PUBLIC_ENDPOINT_URL: http://localhost:4566
+
+worker:
+  image: linkkavach-worker:local
+  env:
+    APP_ENV: local
+    AWS_REGION: us-east-1
+    AWS_ACCESS_KEY_ID: test
+    AWS_SECRET_ACCESS_KEY: test
+    AWS_ENDPOINT_URL: http://localstack:4566
+    SQS_QUEUE_URL: http://localstack:4566/000000000000/linkkavach-scan-queue
+    DDB_TABLE_SCANS: linkkavach-scans-local
+    S3_SCREENSHOT_BUCKET: linkkavach-screenshots-local
+    PLAYWRIGHT_HEADLESS: "true"
+
+keda:
+  enabled: false

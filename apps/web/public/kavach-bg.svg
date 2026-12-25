@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#040916"/>
+      <stop offset="45%" stop-color="#081730"/>
+      <stop offset="100%" stop-color="#0c1030"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2f8bff" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#1d4ed8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowTeal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#2563eb" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="shieldEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+    <pattern id="hex" width="84" height="72" patternUnits="userSpaceOnUse">
+      <path d="M21 1 L63 1 L84 36 L63 71 L21 71 L0 36 Z" fill="none" stroke="#60a5fa" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0 H0 V64" fill="none" stroke="#93c5fd" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <filter id="blur16"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <rect width="1920" height="1080" fill="url(#hex)" opacity="0.75"/>
+
+  <!-- ambient nebula glows -->
+  <ellipse cx="1480" cy="430" rx="620" ry="520" fill="url(#glowBlue)"/>
+  <ellipse cx="420" cy="920" rx="480" ry="340" fill="url(#glowTeal)"/>
+  <ellipse cx="1780" cy="960" rx="420" ry="360" fill="url(#glowViolet)"/>
+
+  <!-- diagonal light beams -->
+  <g opacity="0.35" filter="url(#blur16)">
+    <path d="M-120 860 L920 -120 L1000 -120 L-40 940 Z" fill="#38bdf8" opacity="0.14"/>
+    <path d="M1100 1180 L2020 260 L2080 320 L1160 1240 Z" fill="#a855f7" opacity="0.16"/>
+  </g>
+  <g stroke="#7dd3fc" stroke-opacity="0.18" stroke-width="1.5" fill="none">
+    <path d="M80 210 H420 L490 280 H760"/>
+    <path d="M60 640 H300 L360 580 H620"/>
+    <path d="M1240 860 H1520 L1590 790 H1860"/>
+    <path d="M1180 180 H1400 L1460 240 H1840"/>
+  </g>
+  <g fill="#67e8f9" opacity="0.65">
+    <circle cx="420" cy="210" r="3"/><circle cx="760" cy="280" r="3"/>
+    <circle cx="620" cy="580" r="3"/><circle cx="1520" cy="860" r="3"/>
+    <circle cx="1400" cy="180" r="3"/><circle cx="1460" cy="240" r="3"/>
+  </g>
+
+  <!-- central-right holographic shield emblem -->
+  <g transform="translate(1420 470)">
+    <circle r="360" fill="none" stroke="#60a5fa" stroke-opacity="0.12" stroke-width="1"/>
+    <circle r="290" fill="none" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="10 14"/>
+    <circle r="220" fill="none" stroke="#a855f7" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="4 10"/>
+    <circle r="150" fill="url(#glowBlue)" filter="url(#blur16)"/>
+    <path d="M0 -195 L165 -135 V-10 C165 105 95 178 0 215 C-95 178 -165 105 -165 -10 V-135 Z"
+          fill="url(#shieldFill)" stroke="url(#shieldEdge)" stroke-width="3"/>
+    <path d="M0 -165 L138 -114 V-10 C138 88 78 150 0 183 C-78 150 -138 88 -138 -10 V-114 Z"
+          fill="none" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1.5"/>
+    <path d="M-58 5 L-16 47 L68 -45" fill="none" stroke="#e0f2fe" stroke-width="14"
+          stroke-linecap="round" stroke-linejoin="round" opacity="0.9" filter="url(#blur4)"/>
+    <path d="M-58 5 L-16 47 L68 -45" fill="none" stroke="#ffffff" stroke-width="9"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- orbiting nodes -->
+    <circle cx="290" cy="0" r="5" fill="#38bdf8"/>
+    <circle cx="-205" cy="205" r="4" fill="#c084fc"/>
+    <circle cx="205" cy="-205" r="4" fill="#67e8f9"/>
+  </g>
+
+  <!-- floating particles / stars -->
+  <g fill="#bae6fd" opacity="0.6">
+    <circle cx="130" cy="120" r="2"/><circle cx="280" cy="430" r="1.5"/>
+    <circle cx="540" cy="90" r="2"/><circle cx="690" cy="360" r="1.5"/>
+    <circle cx="910" cy="760" r="2"/><circle cx="1080" cy="140" r="1.5"/>
+    <circle cx="1210" cy="590" r="2"/><circle cx="1640" cy="150" r="2"/>
+    <circle cx="1810" cy="470" r="1.5"/><circle cx="1740" cy="820" r="2"/>
+    <circle cx="350" cy="780" r="1.5"/><circle cx="860" cy="980" r="2"/>
+    <circle cx="990" cy="520" r="1.5"/><circle cx="150" cy="940" r="2"/>
+  </g>
+  <g fill="#c084fc" opacity="0.5">
+    <circle cx="620" cy="220" r="2"/><circle cx="1140" cy="900" r="2"/>
+    <circle cx="1700" cy="670" r="2"/><circle cx="440" cy="560" r="1.5"/>
+  </g>
+
+  <!-- bottom vignette -->
+  <rect width="1920" height="1080" fill="none" stroke="#1e3a8a" stroke-opacity="0.25" stroke-width="2"/>
+</svg>

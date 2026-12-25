@@ -1,0 +1,52 @@
+﻿global:
+  imagePullPolicy: IfNotPresent
+
+web:
+  image: linkkavach-web:local
+  replicaCount: 1
+  servicePort: 3000
+  env:
+    NEXT_PUBLIC_API_BASE_URL: "http://localhost:3001"
+
+api:
+  image: linkkavach-api:local
+  replicaCount: 1
+  servicePort: 3001
+  env:
+    APP_ENV: local
+    PORT: "3001"
+    AWS_REGION: us-east-1
+    AWS_ENDPOINT_URL: http://localstack:4566
+    SQS_QUEUE_URL: http://localstack:4566/000000000000/linkkavach-scan-queue
+    DDB_TABLE_SCANS: linkkavach-scans-local
+    S3_SCREENSHOT_BUCKET: linkkavach-screenshots-local
+    S3_PUBLIC_ENDPOINT_URL: http://localhost:4566
+
+worker:
+  image: linkkavach-worker:local
+  replicaCount: 1
+  env:
+    APP_ENV: local
+    AWS_REGION: us-east-1
+    AWS_ENDPOINT_URL: http://localstack:4566
+    SQS_QUEUE_URL: http://localstack:4566/000000000000/linkkavach-scan-queue
+    DDB_TABLE_SCANS: linkkavach-scans-local
+    S3_SCREENSHOT_BUCKET: linkkavach-screenshots-local
+    BLOCK_PRIVATE_NETWORKS: "true"
+    BLOCK_METADATA_ENDPOINT: "true"
+    ALLOW_DOWNLOADS: "false"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+localstack:
+  enabled: true
+  image: localstack/localstack:3.8
+
+keda:
+  enabled: false
+  queueLength: "5"

@@ -1,0 +1,10 @@
+﻿# Terraform remote state backend example
+# DO NOT create these resources without cost review + explicit "yes".
+# After backend resources exist (approved), run:
+# terraform init -backend-config=backend.hcl
+
+bucket         = "linkkavach-tfstate-dev"
+key            = "dev/terraform.tfstate"
+region         = "us-east-1"
+dynamodb_table = "linkkavach-tf-locks"
+encrypt        = true

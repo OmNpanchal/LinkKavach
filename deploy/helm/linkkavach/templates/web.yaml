@@ -1,0 +1,39 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: linkkavach-web
+spec:
+  replicas: {{ .Values.web.replicaCount }}
+  selector:
+    matchLabels: { app: linkkavach-web }
+  template:
+    metadata:
+      labels: { app: linkkavach-web }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: web
+          image: {{ .Values.web.image }}
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.web.servicePort }}
+          env:
+            {{- range $k, $v := .Values.web.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: linkkavach-web
+spec:
+  selector: { app: linkkavach-web }
+  ports:
+    - port: {{ .Values.web.servicePort }}
+      targetPort: {{ .Values.web.servicePort }}
